@@ -1,0 +1,67 @@
+# main.py
+
+from payroll.employee import FullTimeEmployee, ContractEmployee
+from payroll.payroll import Payroll
+from attendance.attendance import Attendance
+
+employees = {}
+attendance = Attendance()
+payroll = Payroll()
+
+while True:
+    print("\n====== Employee Payroll & Attendance System ======")
+    print("1. Add Full-Time Employee")
+    print("2. Add Contract Employee")
+    print("3. Mark Attendance")
+    print("4. Generate Payslip")
+    print("5. Exit")
+
+    choice = input("Enter your choice: ")
+
+    try:
+        if choice == "1":
+            emp_id = int(input("Enter Employee ID: "))
+            name = input("Enter Employee Name: ")
+            salary = float(input("Enter Monthly Salary: "))
+            employees[emp_id] = FullTimeEmployee(emp_id, name, salary)
+            print("Full-Time Employee Added")
+
+        elif choice == "2":
+            emp_id = int(input("Enter Employee ID: "))
+            name = input("Enter Employee Name: ")
+            per_day_salary = float(input("Enter Per-Day Salary: "))
+            employees[emp_id] = ContractEmployee(emp_id, name, per_day_salary)
+            print("Contract Employee Added")
+
+        elif choice == "3":
+            emp_id = int(input("Enter Employee ID: "))
+            if emp_id not in employees:
+                raise ValueError("Employee not found")
+            days = int(input("Enter Days Present (0–30): "))
+            attendance.mark_attendance(emp_id, days)
+            print("Attendance Recorded")
+
+        elif choice == "4":
+            emp_id = int(input("Enter Employee ID: "))
+            if emp_id not in employees:
+                raise ValueError("Employee not found")
+
+            emp = employees[emp_id]
+            days = attendance.get_attendance(emp_id)
+            salary = payroll.calculate_salary(emp, days)
+
+            print("\n----------- PAYSLIP -----------")
+            emp.display_details()
+            print("Attendance Days :", days)
+            print("Net Salary      : ₹", salary)
+            print("------------------------------")
+
+        elif choice == "5":
+            print("Exiting Program")
+            break
+
+        else:
+            print("Invalid choice")
+
+    except Exception as e:
+        print("Error:", e)
